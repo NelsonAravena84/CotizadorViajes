@@ -1,0 +1,53 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Boleto del Sur · Cotizador de viajes Chile{% endblock %}</title>
+  <meta name="description" content="Compara pasajes de bus (Recorrido.cl) y hospedaje (Airbnb) para viajar por Chile. Los 10 mejores precios de cada uno, en una sola página.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62.5..125,100..900;1,62.5..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="antialiased min-h-screen">
+
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-sol focus:text-nocte focus:px-4 focus:py-2 focus:font-bold">
+    Saltar al contenido
+  </a>
+
+  <header class="sticky top-0 z-40 border-b border-linea/60 bg-nocte/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="{% url 'index' %}" class="group flex items-center gap-3" aria-label="Boleto del Sur, ir al inicio">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true" class="text-sol">
+          <path d="M3 21 C 10 21, 10 11, 17 11 S 24 26, 31 26" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" class="ruta-punteada"/>
+          <circle cx="31" cy="26" r="2.6" fill="currentColor"/>
+          <circle cx="3" cy="21" r="2.6" fill="var(--color-bosque)"/>
+        </svg>
+        <span class="leading-none">
+          <span class="ojo block text-piedra">Cotizador de viajes</span>
+          <span class="expandedo text-lg text-papel group-hover:text-sol transition-colors">BOLETO DEL SUR</span>
+        </span>
+      </a>
+      <div class="mono-dato hidden text-[0.65rem] tracking-widest text-piedra sm:block">
+        RECORRIDO.CL × AIRBNB
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mt-20 border-t border-linea/60">
+    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-xs text-piedra sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <p class="mono-dato tracking-wider">BOLETO DEL SUR · DEMO EDUCATIVA</p>
+      <p>Precios de Recorrido.cl y Airbnb · Los datos se consultan en vivo al buscar.</p>
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

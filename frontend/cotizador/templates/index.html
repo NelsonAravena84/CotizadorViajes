@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Boleto del Sur · Cotizador de viajes Chile{% endblock %}
+
+{% block content %}
+
+<section class="relative overflow-hidden">
+  <svg class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]" viewBox="0 0 1440 900" fill="none"
+       preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M-40 130 C 260 40, 520 240, 820 150 S 1400 40, 1520 120"
+          stroke="var(--color-piedra)" stroke-width="1.5" stroke-linecap="round" class="ruta-punteada"/>
+    <path d="M-40 300 C 300 210, 640 420, 980 300 S 1440 220, 1520 300"
+          stroke="var(--color-piedra)" stroke-width="1"/>
+    <path d="M-40 470 C 320 380, 700 600, 1060 460 S 1460 380, 1520 480"
+          stroke="var(--color-piedra)" stroke-width="1" opacity="0.7"/>
+    <path d="M-40 640 C 340 550, 720 780, 1120 620 S 1460 560, 1520 660"
+          stroke="var(--color-piedra)" stroke-width="1" opacity="0.5"/>
+  </svg>
+
+  <div class="relative mx-auto max-w-6xl px-4 pb-20 pt-14 text-center sm:px-6 sm:pb-24 sm:pt-20">
+    <p class="ojo text-sol">Recorrido.cl × Airbnb · Chile</p>
+    <h1 class="expandedo expandedo--negro mt-4 text-[clamp(2.4rem,6.5vw,4.7rem)] leading-[0.95] text-papel">
+      ¿Adónde va tu<br><span class="text-sol">próximo viaje?</span>
+    </h1>
+    <p class="mx-auto mt-5 max-w-xl text-base text-piedra sm:text-lg">
+      Escribe las ciudades y las fechas. En segundos comparamos los 10 mejores
+      precios de pasajes de bus y de hospedaje, en paralelo.
+    </p>
+
+    <form id="form-buscar" method="post" action="{% url 'buscar' %}"
+          class="perforacion mx-auto mt-12 max-w-4xl bg-papel text-left text-tinta"
+          novalidate>
+      {% csrf_token %}
+
+      <div class="flex items-center justify-between border-b border-dashed border-tinta/40 px-6 py-3 sm:px-8">
+        <span class="ojo text-tinta/70">Boleto de búsqueda N° 01</span>
+        <span class="mono-dato text-[0.65rem] tracking-widest text-tinta/60">IDA Y VUELTA</span>
+      </div>
+
+      <div class="grid gap-6 px-6 py-8 sm:grid-cols-[1fr_auto_1fr] sm:items-end sm:px-8">
+        <div>
+          <label for="id_origen" class="ojo block text-tinta/70">Origen</label>
+          <input id="id_origen" name="origen" type="text" value="{{ form.origen|default:'' }}"
+                 placeholder="Santiago"
+                 class="cartel mt-2 w-full border-b-2 border-tinta/40 bg-transparent pb-2 text-2xl outline-none transition-colors placeholder:text-tinta/30 focus:border-sol"
+                 autocomplete="off" required>
+          <p class="mt-2 text-xs text-tinta/50">Ciudad de salida</p>
+        </div>
+
+        <div class="hidden pb-3 text-sol sm:block" aria-hidden="true">
+          <svg width="44" height="28" viewBox="0 0 44 28" fill="none">
+            <path d="M3 14 h30" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+            <path d="M30 7 L39 14 L30 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+
+        <div>
+          <label for="id_destino" class="ojo block text-tinta/70">Destino</label>
+          <input id="id_destino" name="destino" type="text" value="{{ form.destino|default:'' }}"
+                 placeholder="Puerto Montt"
+                 class="cartel mt-2 w-full border-b-2 border-tinta/40 bg-transparent pb-2 text-2xl outline-none transition-colors placeholder:text-tinta/30 focus:border-bosque"
+                 autocomplete="off" required>
+          <p class="mt-2 text-xs text-tinta/50">Ciudad de llegada</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 divide-y divide-dashed divide-tinta/40 border-y border-dashed border-tinta/40 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <label class="block px-6 py-5 sm:px-8">
+          <span class="ojo block text-tinta/70">Fecha de ida</span>
+          <input id="id_fecha_ida" name="fecha_ida" type="date"
+                 value="{{ form.fecha_ida|default:'' }}"
+                 class="mono-dato mt-3 w-full bg-transparent text-lg outline-none [color-scheme:light]"
+                 required>
+        </label>
+        <label class="block px-6 py-5 sm:px-8">
+          <span class="ojo block text-tinta/70">Fecha de vuelta</span>
+          <input id="id_fecha_vuelta" name="fecha_vuelta" type="date"
+                 value="{{ form.fecha_vuelta|default:'' }}"
+                 class="mono-dato mt-3 w-full bg-transparent text-lg outline-none [color-scheme:light]"
+                 required>
+        </label>
+        <label class="block px-6 py-5 sm:px-8">
+          <span class="ojo block text-tinta/70">Personas</span>
+          <input id="id_personas" name="personas" type="number" min="1" max="16" value="{{ form.personas|default:'1' }}"
+                 class="mono-dato mt-3 w-full bg-transparent text-lg outline-none [color-scheme:light]">
+        </label>
+      </div>
+
+      <div class="corte px-6 sm:px-8"></div>
+
+      <div class="px-6 pb-6 pt-5 sm:px-8">
+        <button type="submit"
+                class="expandedo group flex w-full items-center justify-between bg-sol px-7 py-5 text-lg text-nocte transition-colors hover:bg-[#f0b256] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-papel">
+          <span>Buscar tarifas</span>
+          <span class="transition-transform group-hover:translate-x-1.5" aria-hidden="true">→</span>
+        </button>
+        <p class="mono-dato mt-3 text-center text-[0.65rem] tracking-widest text-tinta/50">
+          Recorrido.cl y Airbnb se consultan al mismo tiempo · tarda unos segundos
+        </p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 sm:px-6">
+  <div class="grid gap-px border border-linea/60 bg-linea/60 sm:grid-cols-3">
+    <div class="bg-abismo p-6">
+      <p class="mono-dato text-xs text-sol">PASAJES</p>
+      <p class="mt-2 text-sm text-papel">Tarifa por persona y total para tu grupo, con el horario de la primera salida.</p>
+    </div>
+    <div class="bg-abismo p-6">
+      <p class="mono-dato text-xs text-bosque">HOSPEDAJE</p>
+      <p class="mt-2 text-sm text-papel">Precio por noche y total de la estadía, con la cantidad de personas como filtro.</p>
+    </div>
+    <div class="bg-abismo p-6">
+      <p class="mono-dato text-xs text-piedra">RESUMEN</p>
+      <p class="mt-2 text-sm text-papel">Promedio, más barato y más caro de cada categoría, en un solo tablero.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cargando-overlay" id="overlay" aria-hidden="true">
+  <div class="text-center px-6">
+    <div class="spinner-ruta mx-auto"></div>
+    <p class="expandedo mt-7 text-xl text-papel sm:text-2xl">Buscando pasajes y hospedajes…</p>
+    <p class="mono-dato mt-3 text-xs tracking-widest text-piedra">RECORRIDO.CL Y AIRBNB EN PARALELO</p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var form = document.getElementById('form-buscar');
+    var overlay = document.getElementById('overlay');
+    if (!form || !overlay) return;
+
+    form.addEventListener('submit', function (event) {
+      var requeridos = ['origen', 'destino', 'fecha_ida', 'fecha_vuelta'];
+      var completo = requeridos.every(function (nombre) {
+        var campo = form.elements[nombre];
+        return campo && campo.value.trim() !== '';
+      });
+      if (!completo) return;
+      overlay.classList.add('cargando-overlay--visible');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    });
+  })();
+</script>
+{% endblock %}

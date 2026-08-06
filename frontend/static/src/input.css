@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta: "La cordillera de noche" */
+  --color-nocte: #101b2e;   /* fondo nocturno */
+  --color-abismo: #16243c;  /* paneles elevados */
+  --color-papel: #f4efe3;   /* papel de boleto */
+  --color-papel2: #e9e1cd;  /* papel atenuado */
+  --color-tinta: #232a3a;   /* texto sobre papel */
+  --color-sol: #e8a33d;     /* acento: pasajes (ruta/sol) */
+  --color-bosque: #1f7a68;  /* acento: hospedaje (sur/verde) */
+  --color-piedra: #8696ad;  /* texto atenuado sobre fondo oscuro */
+  --color-linea: #2e3e5c;   /* reglas sobre fondo oscuro */
+  --color-alerta: #d6533b;  /* errores y vacíos */
+
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --animate-spin-lento: girar 1.6s linear infinite;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-display);
+    background-color: var(--color-nocte);
+    color: var(--color-papel);
+  }
+
+  ::selection {
+    background-color: var(--color-sol);
+    color: var(--color-nocte);
+  }
+}
+
+/* ============ Tipografía de cartel ============ */
+
+@layer components {
+  .expandedo {
+    font-variation-settings: "wdth" 125, "wght" 800;
+    letter-spacing: 0.01em;
+  }
+  .expandedo--negro {
+    font-variation-settings: "wdth" 118, "wght" 900;
+  }
+  .cartel {
+    font-variation-settings: "wdth" 112, "wght" 700;
+  }
+  .mono-dato {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .ojo {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+}
+
+/* ============ El boleto: perfil de corte y perforaciones ============ */
+
+@layer components {
+  .perforacion {
+    position: relative;
+  }
+  .perforacion::before,
+  .perforacion::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background-image: radial-gradient(
+      circle at 50% 9px,
+      var(--color-nocte) 0 5px,
+      transparent 5.5px
+    );
+    background-size: 14px 18px;
+    background-repeat: repeat-y;
+  }
+  .perforacion::before {
+    left: 0;
+  }
+  .perforacion::after {
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  /* Línea de corte punteada con tijeras, al estilo de un boleto */
+  .corte {
+    position: relative;
+  }
+  .corte::after {
+    content: "✂  CÓRTESE AQUÍ  ✂";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+    color: var(--color-tinta);
+    background: var(--color-papel2);
+    padding: 0 0.5rem;
+    white-space: nowrap;
+  }
+  .corte {
+    border-top: 1.5px dashed var(--color-tinta);
+    margin-top: 1px;
+  }
+}
+
+/* ============ Animaciones ============ */
+
+@layer components {
+  .reveal {
+    animation: sube 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .ruta-punteada {
+    stroke-dasharray: 6 7;
+    animation: avanza 22s linear infinite;
+  }
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes avanza {
+  to {
+    stroke-dashoffset: -260;
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Spinner de ruta: un anillo punteado que gira con un punto de partida */
+.spinner-ruta {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  border: 3px dashed color-mix(in srgb, var(--color-sol) 45%, transparent);
+  border-top-color: var(--color-sol);
+  animation: girar 1.4s linear infinite;
+}
+.spinner-ruta::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-piedra) 40%, transparent);
+}
+.spinner-ruta::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: var(--color-sol);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sol) 25%, transparent);
+}
+
+/* Cielo de carga que cubre toda la pantalla */
+.cargando-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      90rem 60rem at 50% -10%,
+      color-mix(in srgb, var(--color-abismo) 88%, transparent),
+      var(--color-nocte) 65%
+    );
+  backdrop-filter: blur(6px);
+}
+.cargando-overlay.cargando-overlay--visible {
+  display: flex;
+}
+
+/* Tarjetas de hospedaje: banda de "colgador de puerta" */
+.chapa {
+  position: relative;
+  overflow: hidden;
+}
+.chapa::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--color-nocte) 0 3px,
+    transparent 4px
+  );
+  background-size: 16px 16px;
+  background-repeat: repeat-x;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .ruta-punteada,
+  .spinner-ruta,
+  .spinner-ruta::before {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

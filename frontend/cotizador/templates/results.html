@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% load cotizador_extras %}
+{% block title %}{{ form.origen }} → {{ form.destino }} · Boleto del Sur{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-linea/60 bg-abismo">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-5 sm:px-6">
+    <div class="flex items-baseline gap-3">
+      <span class="cartel text-2xl text-papel">{{ form.origen }}</span>
+      <span class="text-sol" aria-hidden="true">→</span>
+      <span class="cartel text-2xl text-papel">{{ form.destino }}</span>
+    </div>
+    <p class="mono-dato text-xs tracking-wide text-piedra">
+      {{ form.fecha_ida|fmt_fecha_corta }} → {{ form.fecha_vuelta|fmt_fecha_corta }} ·
+      {{ form.personas }} persona{{ form.personas|pluralize }}
+    </p>
+    <a href="{{ nueva_url }}" class="ml-auto border-b border-piedra pb-0.5 text-sm text-piedra transition-colors hover:border-papel hover:text-papel">
+      Nueva búsqueda
+    </a>
+  </div>
+</section>
+
+<div class="mx-auto max-w-6xl px-4 sm:px-6">
+
+  {% if error_formulario or data.error_general %}
+  <div class="mt-8 border-l-4 border-alerta bg-alerta/10 p-6">
+    <p class="cartel text-papel">{{ error_formulario|default:data.error_general }}</p>
+    <a href="{% url 'index' %}" class="mt-3 inline-block text-sm text-papel underline">Volver al formulario</a>
+  </div>
+  {% endif %}
+
+  {% if not error_formulario and not data.error_general %}
+
+  <!-- ============ PASAJES ============ -->
+  <section class="mt-14" id="pasajes" aria-labelledby="titulo-pasajes">
+    <header class="flex items-end justify-between gap-4">
+      <div>
+        <p class="ojo text-sol">Pasajes de bus</p>
+        <h2 id="titulo-pasajes" class="expandedo mt-1 text-3xl text-papel">Recorrido.cl</h2>
+      </div>
+      {% if data.buses %}
+      <span class="mono-dato text-xs tracking-widest text-piedra">{{ data.buses|length }} RESULTADOS</span>
+      {% endif %}
+    </header>
+
+    {% if data.error_buses %}
+    <div class="mt-6 border-l-4 border-alerta bg-alerta/10 p-6">
+      <p class="mono-dato text-xs tracking-widest text-[#ffb4a3]">PASAJES · RECORRIDO.CL</p>
+      <p class="mt-2 text-sm text-papel">{{ data.error_buses }}</p>
+      <a href="{{ nueva_url }}" class="mt-3 inline-block text-sm font-semibold text-sol underline">Reintentar búsqueda</a>
+    </div>
+    {% elif data.buses %}
+    <div class="mt-8 space-y-4">
+      {% for bus in data.buses %}
+      <article class="perforacion reveal bg-papel text-tinta" style="animation-delay:{{ forloop.counter0 }}00ms">
+        <div class="grid gap-4 px-8 py-5 sm:grid-cols-[6.5rem_1fr_auto] sm:items-center">
+          <div>
+            <p class="mono-dato text-2xl leading-none">{{ bus.hora_salida|default:"—" }}</p>
+            <p class="ojo mt-2 text-tinta/50">salida</p>
+          </div>
+          <div>
+            <p class="cartel text-lg leading-tight">{{ bus.empresa }}</p>
+            <p class="mt-1 text-sm text-tinta/60">{{ bus.tipo_servicio }}</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <p class="mono-dato text-2xl leading-none">
+              {{ bus.precio_unitario|clp }}<span class="text-sm text-tinta/50"> pp.</span>
+            </p>
+            <p class="mt-2 text-sm text-tinta/60">
+              Total ×{{ form.personas }}: <span class="mono-dato font-semibold">{{ bus.precio_total|clp }}</span>
+            </p>
+            <a href="{{ bus.url }}" target="_blank" rel="noopener"
+               class="mt-3 inline-block border-b-2 border-sol pb-0.5 text-sm font-semibold transition-colors hover:bg-sol hover:text-nocte">
+              Ver en Recorrido →
+            </a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="mt-6 border-l-4 border-alerta bg-alerta/10 p-6">
+      <p class="text-sm text-papel">Recorrido.cl no devolvió tarifas para esta ruta y fechas.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ============ HOSPEDAJE ============ -->
+  <section class="mt-16" id="hospedaje" aria-labelledby="titulo-hospedaje">
+    <header class="flex items-end justify-between gap-4">
+      <div>
+        <p class="ojo text-bosque">Hospedaje</p>
+        <h2 id="titulo-hospedaje" class="expandedo mt-1 text-3xl text-papel">Airbnb</h2>
+      </div>
+      {% if data.hospedaje %}
+      <span class="mono-dato text-xs tracking-widest text-piedra">{{ data.hospedaje|length }} RESULTADOS</span>
+      {% endif %}
+    </header>
+
+    {% if data.error_hospedaje %}
+    <div class="mt-6 border-l-4 border-alerta bg-alerta/10 p-6">
+      <p class="mono-dato text-xs tracking-widest text-[#ffb4a3]">HOSPEDAJE · AIRBNB</p>
+      <p class="mt-2 text-sm text-papel">{{ data.error_hospedaje }}</p>
+      <a href="{{ nueva_url }}" class="mt-3 inline-block text-sm font-semibold text-bosque underline">Reintentar búsqueda</a>
+    </div>
+    {% elif data.hospedaje %}
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {% for hosp in data.hospedaje %}
+      <article class="chapa reveal group flex flex-col border border-linea/60 bg-abismo" style="animation-delay:{{ forloop.counter0 }}00ms">
+        <a href="{{ hosp.url }}" target="_blank" rel="noopener" class="flex flex-1 flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-nocte">
+            {% if hosp.imagen_url %}
+            <img src="{{ hosp.imagen_url }}" alt="{{ hosp.nombre }}" loading="lazy"
+                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+            {% endif %}
+          </div>
+          <div class="flex flex-1 flex-col p-5">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="cartel leading-snug text-papel">{{ hosp.nombre }}</h3>
+            </div>
+            <p class="mt-2 line-clamp-2 text-sm text-piedra">{{ hosp.descripcion|default:"Hospedaje en el destino seleccionado." }}</p>
+            <div class="mt-auto flex items-end justify-between border-t border-linea/60 pt-4">
+              <div>
+                <p class="mono-dato text-lg leading-none text-bosque">{{ hosp.precio_total|clp }}</p>
+                <p class="mono-dato mt-1 text-[0.65rem] tracking-widest text-piedra">TOTAL {{ noches }} NOCHES</p>
+              </div>
+              <p class="mono-dato text-right text-xs text-piedra">{{ hosp.precio_noche|clp }}<br>POR NOCHE</p>
+            </div>
+          </div>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="mt-6 border-l-4 border-alerta bg-alerta/10 p-6">
+      <p class="text-sm text-papel">Airbnb no encontró alojamientos para ese destino y fechas.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ============ TABLERO DE PRECIOS ============ -->
+  <section class="mt-16 pb-4" id="dashboard" aria-labelledby="titulo-tablero">
+    <header>
+      <p class="ojo text-piedra">Tablero de precios</p>
+      <h2 id="titulo-tablero" class="expandedo mt-1 text-3xl text-papel">Resumen de la ruta</h2>
+      <p class="mt-2 max-w-2xl text-sm text-piedra">
+        Promedio, más barato y más caro para pasajes (por persona) y para hospedaje (por noche), en CLP.
+      </p>
+    </header>
+
+    <div class="mt-8 grid gap-px border border-linea/60 bg-linea/60 sm:grid-cols-2">
+      <div class="bg-abismo p-6 sm:p-8">
+        <div class="flex items-center justify-between">
+          <p class="mono-dato text-xs tracking-widest text-sol">PASAJES · POR PERSONA</p>
+          <span class="mono-dato text-[0.65rem] tracking-widest text-piedra">RECORRIDO.CL</span>
+        </div>
+        {% if data.dashboard_buses %}
+        <div class="mt-7 grid grid-cols-3 gap-4">
+          <div>
+            <p class="ojo text-piedra">Promedio</p>
+            <p class="mono-dato mt-2 text-2xl text-papel">{{ data.dashboard_buses.promedio|clp }}</p>
+          </div>
+          <div>
+            <p class="ojo text-piedra">Más barato</p>
+            <p class="mono-dato mt-2 text-2xl text-bosque">{{ data.dashboard_buses.mas_barato|clp }}</p>
+          </div>
+          <div>
+            <p class="ojo text-piedra">Más caro</p>
+            <p class="mono-dato mt-2 text-2xl text-alerta">{{ data.dashboard_buses.mas_caro|clp }}</p>
+          </div>
+        </div>
+        {% else %}
+        <p class="mt-7 mono-dato text-sm text-piedra">Sin tarifas disponibles en esta búsqueda.</p>
+        {% endif %}
+      </div>
+
+      <div class="bg-abismo p-6 sm:p-8">
+        <div class="flex items-center justify-between">
+          <p class="mono-dato text-xs tracking-widest text-bosque">HOSPEDAJE · POR NOCHE</p>
+          <span class="mono-dato text-[0.65rem] tracking-widest text-piedra">AIRBNB</span>
+        </div>
+        {% if data.dashboard_hospedaje %}
+        <div class="mt-7 grid grid-cols-3 gap-4">
+          <div>
+            <p class="ojo text-piedra">Promedio</p>
+            <p class="mono-dato mt-2 text-2xl text-papel">{{ data.dashboard_hospedaje.promedio|clp }}</p>
+          </div>
+          <div>
+            <p class="ojo text-piedra">Más barato</p>
+            <p class="mono-dato mt-2 text-2xl text-bosque">{{ data.dashboard_hospedaje.mas_barato|clp }}</p>
+          </div>
+          <div>
+            <p class="ojo text-piedra">Más caro</p>
+            <p class="mono-dato mt-2 text-2xl text-alerta">{{ data.dashboard_hospedaje.mas_caro|clp }}</p>
+          </div>
+        </div>
+        {% else %}
+        <p class="mt-7 mono-dato text-sm text-piedra">Sin tarifas disponibles en esta búsqueda.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% endif %}
+</div>
+
+{% endblock %}

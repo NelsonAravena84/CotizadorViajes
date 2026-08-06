@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Django (datos locales, no se comparte)
+frontend/db.sqlite3
+
+# CSS generado por Tailwind (reconstruir con `npm run build:css`)
+frontend/static/css/app.css
+
+# OpenCode / agentes: config local y estado (contiene claves de API personales)
+.opencode/
+.agents/
+opencode.json
+skills-lock.json
+
+# Variables de entorno / secretos
+.env
+.env.*
+
+# archivos md 
+PLAN.md 
